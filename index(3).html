@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>WORLD WAR 2.0 — Global Strategy</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+:root{--bg:#060a13;--panel:rgba(13,23,40,.82);--line:rgba(117,169,255,.16);--cyan:#62e8ff;--gold:#e7bd72;--muted:#91a1b9;--text:#edf5ff;--green:#55e6aa;--red:#ff7188}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 8%,#142e49 0,transparent 36%),radial-gradient(ellipse at 90% 75%,#211b3c 0,transparent 35%),var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(120,170,220,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,220,.08) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.orb{position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(100px);opacity:.14;pointer-events:none;animation:float 14s ease-in-out infinite alternate}.o1{background:#00c8ff;top:12%;left:-140px}.o2{background:#8755ff;right:-140px;bottom:0;animation-delay:-5s}@keyframes float{to{transform:translate(55px,-45px) scale(1.18)}}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,5vw,64px);backdrop-filter:blur(18px);position:sticky;top:0;z-index:20;background:#070b14d9}
+.brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--cyan)}.status{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+main{width:min(1180px,94%);margin:30px auto 70px}.hero{text-align:center;padding:22px 0 26px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:4px;font-weight:800}.hero h1{font-size:clamp(34px,7vw,64px);line-height:1.15;margin:12px 0;background:linear-gradient(100deg,#fff 15%,#73e8ff 55%,#c9a9ff 90%);background-clip:text;color:transparent}.hero p{color:var(--muted);margin:0;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:21px;backdrop-filter:blur(20px);box-shadow:0 20px 70px #0005;position:relative;overflow:hidden}.panel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffffff08,transparent 38%)}.panel>*{position:relative;z-index:1}.panel h2{font-size:16px;margin:0 0 7px}.sub{color:var(--muted);font-size:11px;margin:0 0 17px;line-height:1.9}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{font-size:9px;border:1px solid var(--line);border-radius:30px;padding:5px 9px;color:var(--muted);white-space:nowrap}
+.tabs,.nav{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab,.navbtn{border:1px solid var(--line);color:var(--muted);background:#0b1423;padding:9px 12px;border-radius:11px;font:inherit;font-size:11px;cursor:pointer;transition:.2s}.tab.active,.navbtn.active{color:var(--cyan);border-color:#62e8ff77;background:#62e8ff12}
+label{display:block;color:#aabbd0;font-size:11px;margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#07101e;color:white;border-radius:11px;padding:11px 12px;font:inherit;font-size:12px;outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#62e8ff88;box-shadow:0 0 0 3px #62e8ff12}
+.btn{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:.2s}.primary{background:linear-gradient(110deg,#5de5ff,#7c9dff);color:#06101b;box-shadow:0 8px 26px #48dfff25}.primary:hover{transform:translateY(-2px);filter:brightness(1.08)}.ghost{background:#ffffff0a;color:#c5d5e9;border:1px solid var(--line)}.gold{background:linear-gradient(110deg,#e7bd72,#fff0bd);color:#201606}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.wide{width:100%}.hint{font-size:10px;color:var(--muted);line-height:1.9;margin-top:10px}.msg{font-size:11px;margin-top:11px;min-height:19px;color:var(--gold);line-height:1.8}.hidden{display:none!important}
+.country-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.country{border:1px solid var(--line);background:linear-gradient(145deg,#14243a99,#091321);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:.23s;color:var(--text)}.country:hover{transform:translateY(-3px);border-color:#62e8ff88;box-shadow:0 12px 28px #00cfff16}.country.selected{border-color:var(--cyan);background:linear-gradient(145deg,#12354a,#111b31);box-shadow:0 0 0 1px #62e8ff35,0 12px 32px #00cfff19}.flag{font-size:24px;display:block;margin-bottom:4px}.country b{font-size:11px}.country small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.stat{background:#081321;border:1px solid var(--line);border-radius:13px;padding:12px}.stat strong{font-size:19px;color:var(--cyan);display:block;direction:ltr;text-align:right}.stat span{font-size:9px;color:var(--muted)}
+.welcome{padding:18px;border:1px solid #62e8ff38;border-radius:17px;background:linear-gradient(115deg,#0e3040aa,#111a32aa);margin-bottom:14px;position:relative;overflow:hidden}.welcome:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:#54dfff18;filter:blur(35px);left:-50px;top:-80px}.welcome h2{font-size:clamp(22px,4vw,31px);margin:0 0 4px;color:#fff}.welcome p{margin:0;color:#a8c5d7;font-size:11px}.country-title{display:flex;align-items:center;gap:12px}.bigflag{font-size:37px;filter:drop-shadow(0 0 14px #6deaff55)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.info-card{background:#081321;border:1px solid var(--line);border-radius:14px;padding:13px}.info-card b{font-size:11px;display:block;margin-bottom:5px}.info-card span{font-size:11px;color:var(--muted);line-height:1.8}
+.list{display:grid;gap:8px}.listitem{background:#081321;border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.listitem b{font-size:11px}.listitem small{font-size:9px;color:var(--muted);display:block;margin-top:3px}.price{color:var(--gold);font-size:11px;white-space:nowrap}
+.notice{padding:11px;border:1px solid #e7bd7240;background:#e7bd720c;border-radius:12px;color:#d9c49e;font-size:10px;line-height:1.9;margin-top:13px}
+.section{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.side-stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}.side-stat .stat strong{font-size:18px}
+footer{text-align:center;color:#5f7089;font-size:9px;margin-top:26px;letter-spacing:1px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.country-grid{grid-template-columns:repeat(2,1fr)}header{height:62px}.panel{padding:16px}.hero{padding-top:12px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<header><div class="brand">WORLD <span>WAR</span></div><div class="status"><i class="dot"></i><span id="connection">در حال اتصال...</span></div></header>
+<main>
+<section class="hero"><div class="eyebrow">GLOBAL STRATEGY PLATFORM · SEASON 02</div><h1>نظم نوین جهان</h1><p>اقتصاد، مدیریت کشورها، دیپلماسی و رقابت جهانی</p></section>
+
+<div class="layout">
+<section class="panel">
+<div id="authBox">
+<div class="topline"><h2>ورود به سامانه</h2><span class="pill">VERSION 2.0</span></div>
+<p class="sub">با حساب خود وارد شو. عضویت کشور پس از خروج از حساب نیز در سرور باقی می‌ماند.</p>
+<div class="tabs"><button class="tab active" id="emailTab" onclick="switchAuth('email')">ایمیل و رمز</button><button class="tab" id="phoneTab" onclick="switchAuth('phone')">ورود با موبایل</button></div>
+<div id="emailFields"><label>ایمیل</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email"><label>رمز عبور</label><input id="password" type="password" placeholder="حداقل ۶ کاراکتر" autocomplete="current-password"></div>
+<div id="phoneFields" class="hidden"><label>شماره موبایل با کد کشور</label><input id="phone" type="tel" placeholder="+98912xxxxxxx"><div id="otpArea" class="hidden"><label>کد پیامکی</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="کد تأیید"></div></div>
+<div class="btnrow"><button class="btn primary" id="loginBtn" onclick="authAction('login')">ورود</button><button class="btn ghost" id="signupBtn" onclick="authAction('signup')">ساخت حساب</button><button class="btn ghost hidden" id="sendOtpBtn" onclick="sendOtp()">ارسال کد</button><button class="btn primary hidden" id="verifyOtpBtn" onclick="verifyOtp()">تأیید و ورود</button></div><div class="msg" id="authMsg"></div>
+<div class="hint">نشست ورود به‌صورت خودکار ذخیره می‌شود. برای ورود پیامکی باید سرویس ارسال SMS در تنظیمات Auth فعال باشد.</div>
+</div>
+
+<div id="countryBox" class="hidden section"><div class="topline"><h2>انتخاب کشور</h2><span class="pill" id="userLabel">بازیکن</span></div><p class="sub">کشور خود را انتخاب کن. عضویت قبلی‌ات پاک نمی‌شود.</p><div class="country-grid" id="countries"></div><label>کد اختصاصی کشور</label><input id="countryCode" type="password" placeholder="کد ورود کشور" autocomplete="off"><div class="btnrow"><button class="btn primary wide" onclick="joinCountry()">ورود به کشور انتخاب‌شده</button></div><div class="msg" id="countryMsg"></div><div class="btnrow"><button class="btn ghost" onclick="signOut()">خروج از حساب</button></div></div>
+
+<div id="playerBox" class="hidden section">
+<div class="welcome"><div class="country-title"><span class="bigflag" id="playerFlag">🌐</span><div><h2 id="greeting">خوش آمدی</h2><p id="countrySubtitle">داشبورد ملی</p></div></div></div>
+<div class="topline"><h2 id="countryName">کشور</h2><span class="pill" id="playerRole">PLAYER</span></div>
+<div class="stats">
+<div class="stat"><strong id="treasury">—</strong><span>خزانه · GC</span></div>
+<div class="stat"><strong id="income">—</strong><span>درآمد روزانه · GC</span></div>
+<div class="stat"><strong id="factoryCount">—</strong><span>تأسیسات فعال</span></div>
+<div class="stat"><strong id="playerCount">—</strong><span>بازیکن</span></div>
+</div>
+<div class="nav"><button class="navbtn active" data-view="overview" onclick="showView('overview')">نمای کلی</button><button class="navbtn" data-view="economy" onclick="showView('economy')">اقتصاد و کارخانه</button><button class="navbtn" data-view="diplomacy" onclick="showView('diplomacy')">دیپلماسی</button><button class="navbtn" data-view="news" onclick="showView('news')">اخبار جهان</button></div>
+
+<div id="view-overview" class="view section">
+<div class="cards" id="countryFacts"></div>
+<div class="btnrow"><button class="btn primary" onclick="copyCountryReport()">کپی اطلاعات کشور</button><button class="btn ghost" onclick="refreshState()">به‌روزرسانی اطلاعات</button></div><div class="msg" id="copyMsg"></div>
+<div class="notice">اطلاعات نمایش‌داده‌شده از پایگاه داده خوانده می‌شوند. عضویت و داده‌های اقتصادی با خروج از حساب حذف نمی‌شوند.</div>
+</div>
+
+<div id="view-economy" class="view hidden section">
+<h2>اقتصاد و زیرساخت</h2><p class="sub">ساخت تأسیسات هزینه دارد و تراکنش آن در دیتابیس ثبت می‌شود.</p>
+<div class="btnrow"><button class="btn gold" onclick="claimDailyIncome()">دریافت درآمد روزانه</button></div><div class="msg" id="incomeMsg"></div>
+<div class="list" id="factoryList"></div>
+<div class="notice">هزینه و درآمد هر تأسیسات توسط تابع امن دیتابیس تعیین می‌شود؛ تغییر موجودی از سمت مرورگر امکان‌پذیر نیست.</div>
+<h2 style="margin-top:20px">تأسیسات کشور</h2><div class="list" id="ownedFactories"></div>
+<h2 style="margin-top:20px">آخرین تراکنش‌ها</h2><div class="list" id="transactions"></div>
+</div>
+
+<div id="view-diplomacy" class="view hidden section">
+<h2>مرکز دیپلماسی</h2><p class="sub">ارسال پیشنهاد رسمی برای کشور دیگر؛ پیام در پایگاه داده ثبت می‌شود.</p>
+<label>کشور مقصد</label><select id="diplomacyTarget"></select>
+<label>نوع پیشنهاد</label><select id="diplomacyType"><option value="trade">پیشنهاد تجاری</option><option value="alliance">پیشنهاد همکاری</option><option value="research">همکاری پژوهشی</option><option value="non_aggression">توافق عدم تعرض</option></select>
+<label>متن پیام</label><textarea id="diplomacyMessage" maxlength="700" placeholder="متن رسمی پیشنهاد خود را بنویس..."></textarea>
+<div class="btnrow"><button class="btn primary" onclick="sendDiplomacy()">ارسال پیشنهاد</button></div><div class="msg" id="diplomacyMsg"></div><h2 style="margin-top:20px">پیشنهادهای اخیر</h2><div class="list" id="diplomacyList"></div>
+</div>
+
+<div id="view-news" class="view hidden section"><h2>اخبار و رویدادهای جهان</h2><p class="sub">اطلاعیه‌های ثبت‌شده در سامانه.</p><div class="list" id="newsList"></div></div>
+
+<div class="btnrow"><button class="btn ghost" onclick="backToCountries()">بازگشت به انتخاب کشور</button><button class="btn ghost" onclick="signOut()">خروج از حساب</button></div>
+</div>
+</section>
+
+<aside class="panel">
+<div class="topline"><h2>وضعیت جهان</h2><span class="pill">LIVE SYSTEM</span></div><p class="sub">اطلاعات فصل دوم</p>
+<div class="side-stat">
+<div class="stat"><strong>12</strong><span>کشور و نهاد</span></div><div class="stat"><strong>V2.0</strong><span>نسخه سامانه</span></div><div class="stat"><strong>RLS</strong><span>کنترل دسترسی</span></div><div class="stat"><strong>AUTH</strong><span>حساب بازیکنان</span></div>
+</div>
+<div class="notice">کدهای ورود کشور در سرور بررسی می‌شوند. کلید عمومی اتصال در فایل قرار دارد؛ کلید محرمانه سرور هرگز نباید در HTML قرار بگیرد.</div>
+<div class="notice">قابلیت پیامک به پیکربندی سرویس SMS وابسته است. اگر سرویس پیامک تنظیم نشده باشد، ورود ایمیلی همچنان قابل استفاده است.</div>
+</aside>
+</div>
+<footer>AREF STUDIO · WORLD WAR GLOBAL STRATEGY · VERSION 2.0</footer>
+</main>
+<script>
+const CONFIG={url:"https://qo89n88pivbflotixpn0.baas.arianet.app",anonKey:"baas_pub_KOTZsbElJb4wVONEMDhXLSAZEW59yk1l"};
+const COUNTRIES=[
+{code:"iran",name:"ایران",flag:"🇮🇷"},{code:"canada",name:"کانادا",flag:"🇨🇦"},{code:"russia",name:"روسیه",flag:"🇷🇺"},{code:"germany",name:"آلمان",flag:"🇩🇪"},{code:"usa",name:"آمریکا",flag:"🇺🇸"},{code:"uk",name:"بریتانیا",flag:"🇬🇧"},{code:"argentina",name:"آرژانتین",flag:"🇦🇷"},{code:"aeo",name:"سازمان انرژی اتمی",flag:"☢️"},{code:"yemen",name:"یمن",flag:"🇾🇪"},{code:"china",name:"چین",flag:"🇨🇳"},{code:"venezuela",name:"ونزوئلا",flag:"🇻🇪"},{code:"pasargad",name:"پاسارگاد",flag:"🏛️"}
+];
+let sb=null,user=null,state=null,selected=null,authMode="email",phoneSent=false;
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+function say(id,msg){$(id).textContent=msg}
+function switchAuth(mode){authMode=mode;$("emailTab").classList.toggle("active",mode==="email");$("phoneTab").classList.toggle("active",mode==="phone");$("emailFields").classList.toggle("hidden",mode!=="email");$("phoneFields").classList.toggle("hidden",mode!=="phone");$("loginBtn").classList.toggle("hidden",mode!=="email");$("signupBtn").classList.toggle("hidden",mode!=="email");$("sendOtpBtn").classList.toggle("hidden",mode!=="phone"||phoneSent);$("verifyOtpBtn").classList.toggle("hidden",mode!=="phone"||!phoneSent)}
+function initCountries(){$("countries").innerHTML=COUNTRIES.map(c=>`<button class="country" data-code="${c.code}" onclick="selectCountry('${c.code}')"><span class="flag">${c.flag}</span><b>${c.name}</b><small>انتخاب کشور</small></button>`).join("");$("diplomacyTarget").innerHTML=COUNTRIES.map(c=>`<option value="${c.code}">${c.flag} ${c.name}</option>`).join("")}
+function selectCountry(code){selected=code;document.querySelectorAll(".country").forEach(b=>b.classList.toggle("selected",b.dataset.code===code));say("countryMsg","کشور انتخاب شد: "+COUNTRIES.find(c=>c.code===code).name)}
+async function authAction(mode){if(!sb)return say("authMsg","اتصال به سرور برقرار نیست.");const email=$("email").value.trim(),password=$("password").value;if(!email||!password)return say("authMsg","ایمیل و رمز عبور را وارد کن.");if(password.length<6)return say("authMsg","رمز عبور باید حداقل ۶ کاراکتر باشد.");say("authMsg","در حال ارتباط با سرور...");try{const r=mode==="signup"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(r.error)return say("authMsg",r.error.message);user=r.data.user;if(mode==="signup"&&!r.data.session)return say("authMsg","حساب ساخته شد. ایمیلت را تأیید کن و سپس وارد شو.");await afterLogin()}catch(e){say("authMsg","خطای ارتباط: "+e.message)}}
+async function sendOtp(){const phone=$("phone").value.trim();if(!phone)return say("authMsg","شماره را با کد کشور وارد کن.");say("authMsg","در حال درخواست کد پیامکی...");try{const r=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(r.error)return say("authMsg",r.error.message);phoneSent=true;$("otpArea").classList.remove("hidden");switchAuth("phone");say("authMsg","درخواست ارسال شد. اگر SMS Provider فعال باشد، کد برایت ارسال می‌شود.")}catch(e){say("authMsg",e.message)}}
+async function verifyOtp(){const phone=$("phone").value.trim(),token=$("otp").value.trim();if(!phone||!token)return say("authMsg","شماره و کد تأیید را وارد کن.");try{const r=await sb.auth.verifyOtp({phone,token,type:"sms"});if(r.error)return say("authMsg",r.error.message);user=r.data.user;await afterLogin()}catch(e){say("authMsg",e.message)}}
+async function afterLogin(){const {data}=await sb.auth.getUser();user=data.user||user;await loadState();if(state&&state.country)showPlayer();else showCountry()}
+function showCountry(){$("authBox").classList.add("hidden");$("countryBox").classList.remove("hidden");$("playerBox").classList.add("hidden");say("userLabel",user?.email||user?.phone||"بازیکن")}
+function showPlayer(){$("authBox").classList.add("hidden");$("countryBox").classList.add("hidden");$("playerBox").classList.remove("hidden");renderState();showView("overview")}
+async function loadState(){if(!sb||!user){state=null;return}const r=await sb.rpc("get_my_game_state");if(r.error){console.error(r.error);state=null;return}state=r.data||null}
+async function joinCountry(){
+  if(!selected)return say("countryMsg","اول یک کشور انتخاب کن.");
+  say("countryMsg","در حال بررسی عضویت قبلی...");
+  try{
+    // First check the membership already stored for this signed-in account.
+    // Re-entering the same country must NOT call join_country again.
+    await loadState();
+    if(state?.country){
+      if(state.country.code===selected){
+        $("countryCode").value="";
+        showPlayer();
+        return;
+      }
+      return say("countryMsg","این حساب قبلاً عضو «"+state.country.name+"» شده است. برای ورود دوباره، همان کشور را انتخاب کن.");
+    }
+    const code=$("countryCode").value.trim();
+    if(!code)return say("countryMsg","کد اختصاصی کشور را وارد کن.");
+    say("countryMsg","در حال بررسی کد توسط سرور...");
+    const r=await sb.rpc("join_country",{p_country_code:selected,p_access_code:code});
+    if(r.error)return say("countryMsg","خطا: "+r.error.message);
+    $("countryCode").value="";
+    await loadState();
+    if(state?.country){
+      if(state.country.code===selected)showPlayer();
+      else say("countryMsg","عضویت ثبت شد، اما کشور ثبت‌شده با انتخاب فعلی یکسان نیست.");
+    }else say("countryMsg","عضویت ثبت شد، اما اطلاعات کشور دریافت نشد. یک بار به‌روزرسانی کن.");
+  }catch(e){say("countryMsg","خطای ارتباط: "+e.message)}
+}
+function renderState(){if(!state?.country)return;const c=state.country,w=state.wallet||{};const known=COUNTRIES.find(x=>x.code===c.code);$("playerFlag").textContent=c.flag||known?.flag||"🌐";$("greeting").textContent=c.greeting||"به کشور خود خوش آمدی";$("countrySubtitle").textContent=(c.capital?"پایتخت: "+c.capital+" · ":"")+"سامانه مدیریت ملی";$("countryName").textContent=c.name||known?.name||"کشور";$("playerRole").textContent=state.is_admin?"AUTHORIZED PANEL":"PLAYER";$("treasury").textContent=fmt(w.treasury_gc);$("income").textContent=fmt(w.daily_income_gc);$("factoryCount").textContent=fmt((state.factories||[]).length);$("playerCount").textContent=user?.email||user?.phone||"بازیکن";
+const facts=[["پایتخت",c.capital||"ثبت نشده"],["جمعیت",c.population?fmt(c.population):"ثبت نشده"],["مساحت",c.area_km2?fmt(c.area_km2)+" کیلومتر مربع":"ثبت نشده"],["تولید ناخالص",c.gdp_gc?fmt(c.gdp_gc)+" GC":"در حال ثبت"],["نوع حکومت",c.government||"مدیریت ملی"],["وضعیت کشور",c.is_active?"فعال":"غیرفعال"],["درآمد روزانه",fmt(w.daily_income_gc)+" GC"],["موجودی خزانه",fmt(w.treasury_gc)+" GC"]];$("countryFacts").innerHTML=facts.map(([a,b])=>`<div class="info-card"><b>${a}</b><span>${b}</span></div>`).join("");
+renderFactories();renderTransactions();renderDiplomacy();renderNews()}
+function renderFactories(){const types=[{id:"oil_refinery",name:"پالایشگاه نفت",price:300,income:55,desc:"افزایش درآمد روزانه کشور"},{id:"steel_factory",name:"کارخانه فولاد",price:250,income:45,desc:"تولید زیرساخت و درآمد"},{id:"chemical_factory",name:"کارخانه شیمیایی",price:280,income:50,desc:"تولید صنعتی و درآمد"}];$("factoryList").innerHTML=types.map(f=>`<div class="listitem"><div><b>${f.name}</b><small>${f.desc} · +${f.income} GC در روز</small></div><div><div class="price">${fmt(f.price)} GC</div><button class="btn primary" style="margin-top:6px" onclick="buyFactory('${f.id}')">ساخت</button></div></div>`).join("");const arr=state?.factories||[];$("ownedFactories").innerHTML=arr.length?arr.map(f=>`<div class="listitem"><div><b>${f.name||factoryName(f.factory_type)}</b><small>وضعیت: ${f.status||"فعال"}</small></div><span class="price">فعال</span></div>`).join(""):'<div class="listitem"><small>هنوز تأسیساتی ثبت نشده است.</small></div>'}
+function factoryName(t){return({oil_refinery:"پالایشگاه نفت",steel_factory:"کارخانه فولاد",chemical_factory:"کارخانه شیمیایی"})[t]||t}
+async function buyFactory(type){if(!confirm("ساخت این تأسیسات با هزینه خزانه انجام شود؟"))return;const r=await sb.rpc("build_factory",{p_factory_type:type});if(r.error){alert("ساخت انجام نشد: "+r.error.message);return}await refreshState();alert("تأسیسات با موفقیت ثبت شد.")}
+async function claimDailyIncome(){const r=await sb.rpc("claim_daily_income");if(r.error)return say("incomeMsg",r.error.message);await loadState();renderState();say("incomeMsg","درآمد روزانه به خزانه اضافه شد: "+fmt(r.data?.amount_gc||0)+" GC") }
+function renderTransactions(){const a=state?.transactions||[];$("transactions").innerHTML=a.length?a.slice(0,8).map(t=>`<div class="listitem"><div><b>${t.description||t.transaction_type||"تراکنش"}</b><small>${new Date(t.created_at).toLocaleString("fa-IR")}</small></div><span class="price">${t.amount_gc>0?"+":""}${fmt(t.amount_gc)} GC</span></div>`).join(""):'<div class="listitem"><small>تراکنشی ثبت نشده است.</small></div>'}
+function renderDiplomacy(){const a=state?.diplomacy||[];$("diplomacyList").innerHTML=a.length?a.map(d=>`<div class="listitem"><div><b>${d.proposal_type||"پیشنهاد"}</b><small>${d.message||""}</small></div><span class="price">${d.status||"در انتظار"}</span></div>`).join(""):'<div class="listitem"><small>هنوز پیشنهادی ثبت نشده است.</small></div>'}
+function renderNews(){const a=state?.news||[];$("newsList").innerHTML=a.length?a.map(n=>`<div class="listitem"><div><b>${n.title}</b><small>${n.body||""}</small></div><span class="price">${new Date(n.created_at).toLocaleDateString("fa-IR")}</span></div>`).join(""):'<div class="listitem"><small>هنوز خبری منتشر نشده است.</small></div>'}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("view-"+name).classList.remove("hidden");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name))}
+async function sendDiplomacy(){const target=$("diplomacyTarget").value,type=$("diplomacyType").value,message=$("diplomacyMessage").value.trim();if(!message)return say("diplomacyMsg","متن پیشنهاد را بنویس.");const r=await sb.rpc("send_diplomacy_proposal",{p_target_country_code:target,p_proposal_type:type,p_message:message});if(r.error)return say("diplomacyMsg","خطا: "+r.error.message);$("diplomacyMessage").value="";say("diplomacyMsg","پیشنهاد دیپلماتیک ثبت شد.");await refreshState()}
+async function refreshState(){say("copyMsg","در حال دریافت اطلاعات تازه...");await loadState();if(state?.country){renderState();say("copyMsg","اطلاعات به‌روزرسانی شد.")}else say("copyMsg","اطلاعاتی برای این حساب پیدا نشد.")}
+async function copyCountryReport(){if(!state?.country)return;const c=state.country,w=state.wallet||{},facts=[`گزارش کشور: ${c.name}`,`پیام خوشامد: ${c.greeting||""}`,`پایتخت: ${c.capital||"ثبت نشده"}`,`جمعیت: ${fmt(c.population)}`,`مساحت: ${fmt(c.area_km2)} کیلومتر مربع`,`تولید ناخالص: ${fmt(c.gdp_gc)} GC`,`خزانه: ${fmt(w.treasury_gc)} GC`,`درآمد روزانه: ${fmt(w.daily_income_gc)} GC`,`تأسیسات: ${(state.factories||[]).map(f=>f.name||factoryName(f.factory_type)).join("، ")||"ندارد"}`,`گزارش زمان: ${new Date().toLocaleString("fa-IR")}`].join("\n");try{await navigator.clipboard.writeText(facts);say("copyMsg","گزارش کشور در کلیپ‌بورد کپی شد.")}catch(e){const ta=document.createElement("textarea");ta.value=facts;document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();say("copyMsg",ok?"گزارش کشور کپی شد.":"مرورگر اجازه کپی نداد.")}}
+function backToCountries(){selected=null;$("playerBox").classList.add("hidden");$("countryBox").classList.remove("hidden");say("countryMsg","عضویت قبلی ذخیره است؛ با انتخاب دوباره می‌توانی وارد شوی.")}
+async function signOut(){if(sb)await sb.auth.signOut();user=null;state=null;selected=null;phoneSent=false;$("authBox").classList.remove("hidden");$("countryBox").classList.add("hidden");$("playerBox").classList.add("hidden");$("otp").value="";switchAuth("email");say("authMsg","از حساب خارج شدی؛ عضویت کشور در سرور باقی ماند.")}
+async function boot(){initCountries();try{if(!window.supabase)throw new Error("کتابخانه اتصال بارگذاری نشد.");sb=window.supabase.createClient(CONFIG.url,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const r=await sb.auth.getSession();if(r.error)throw r.error;say("connection","اتصال آماده");if(r.data.session){user=r.data.session.user;await afterLogin()}sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session){user=session.user;setTimeout(()=>afterLogin(),0)}if(event==="SIGNED_OUT"){user=null;state=null;$("authBox").classList.remove("hidden");$("countryBox").classList.add("hidden");$("playerBox").classList.add("hidden")}})}catch(e){sb=null;say("connection","خطای اتصال");say("authMsg",e.message)}}
+boot();
+</script>
+</body>
+</html>
